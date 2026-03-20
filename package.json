@@ -1,0 +1,19 @@
+{
+  "name": "analytics-relay-production",
+  "version": "1.0.0",
+  "description": "Production-ready Analytics Relay Server for Koyeb",
+  "module": "src/index.ts",
+  "type": "module",
+  "scripts": {
+    "start": "bun run src/index.ts",
+    "dev": "bun run --watch src/index.ts",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "zod": "^3.22.4"
+  },
+  "devDependencies": {
+    "@types/node": "^20.12.12",
+    "bun-types": "latest"
+  }
+}
