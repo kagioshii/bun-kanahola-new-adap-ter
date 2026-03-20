@@ -2,9 +2,10 @@ import { z } from "zod";
 import { AnalyticsEventSchema } from "./types";
 import { getEnabledAdapters } from "./adapters";
 import { handleEvents } from "./services/dispatcher";
+// @ts-expect-error - bun-types might not be installed yet
 import type { Server } from "bun";
 
-const PORT = Number(process.env.PORT) || 3000;
+const PORT = Number(process.env.PORT) || 8000;
 const DEBUG = process.env.DEBUG === 'true';
 const ALLOWED_ORIGINS = (process.env.FRONTEND_URL || 'http://localhost:5173').split(',');
 
@@ -42,7 +43,7 @@ setInterval(() => {
 
 console.log(`[Production Relay] Active on port ${PORT}`);
 
-// @ts-ignore - Bun global might not be recognized by IDE until install
+// @ts-expect-error - Bun global might not be recognized by IDE until install
 Bun.serve({
   port: PORT,
   async fetch(req: Request, server: Server) {

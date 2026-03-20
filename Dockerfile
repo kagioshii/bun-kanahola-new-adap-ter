@@ -11,7 +11,7 @@ RUN bun install --production
 COPY . .
 
 # Environment defaults
-ENV PORT=3000
+ENV PORT=8000
 ENV NODE_ENV=production
 
 # Expose the port Koyeb will use
