@@ -1,10 +1,10 @@
-import { Bun } from "bun";
 import { z } from "zod";
-import { AnalyticsEventSchema, BatchSchema } from "./types";
+import { AnalyticsEventSchema } from "./types";
 import { getEnabledAdapters } from "./adapters";
 import { handleEvents } from "./services/dispatcher";
+import type { Server } from "bun";
 
-const PORT = process.env.PORT || 3000;
+const PORT = Number(process.env.PORT) || 3000;
 const DEBUG = process.env.DEBUG === 'true';
 const ALLOWED_ORIGINS = (process.env.FRONTEND_URL || 'http://localhost:5173').split(',');
 
@@ -42,9 +42,10 @@ setInterval(() => {
 
 console.log(`[Production Relay] Active on port ${PORT}`);
 
+// @ts-ignore - Bun global might not be recognized by IDE until install
 Bun.serve({
   port: PORT,
-  async fetch(req, server) {
+  async fetch(req: Request, server: Server) {
     const url = new URL(req.url);
 
     // --- CORS Handling ---
@@ -97,15 +98,15 @@ Bun.serve({
         }
 
         const contentType = req.headers.get('content-type') || '';
-        let rawBody = await req.text();
-        let payload: any;
+        const rawBody = await req.text();
+        let payload: unknown;
 
         // --- Payload Decoding (Support Base64 Obfuscation) ---
         if (contentType.includes('text/plain') || !rawBody.startsWith('{')) {
           try {
             const decoded = Buffer.from(rawBody, 'base64').toString('utf-8');
             payload = JSON.parse(decoded);
-          } catch (e) {
+          } catch {
             // If it failed to parse as Base64, maybe it's raw JSON after all
             payload = JSON.parse(rawBody);
           }
@@ -114,12 +115,12 @@ Bun.serve({
         }
 
         // --- Unified Batch/Single Handling ---
-        let events: any[] = [];
+        let events: unknown[] = [];
         if (Array.isArray(payload)) {
           events = payload;
-        } else if (payload.e && Array.isArray(payload.e)) {
+        } else if (payload && typeof payload === 'object' && 'e' in payload && Array.isArray((payload as { e: unknown[] }).e)) {
           // Legacy batched format: { e: [...] }
-          events = payload.e;
+          events = (payload as { e: unknown[] }).e;
         } else {
           // Single event
           events = [payload];
@@ -155,7 +156,7 @@ Bun.serve({
           headers: { ...corsHeaders, 'Content-Type': 'application/json' }
         });
 
-      } catch (err: any) {
+      } catch (err) {
         if (DEBUG) console.error('[Relay] Error processing request:', err);
         return new Response(JSON.stringify({ ok: false, error: 'Processing error' }), {
           status: 400,
