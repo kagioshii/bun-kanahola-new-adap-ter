@@ -41,7 +41,7 @@ setInterval(() => {
   }
 }, 5 * 60 * 1000);
 
-console.log(`[Production Relay] Active on port ${PORT}`);
+console.log(`[Production Relay v1.0.2] Active on port ${PORT}`);
 
 // @ts-expect-error - Bun global might not be recognized by IDE until install
 Bun.serve({
